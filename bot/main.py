@@ -172,13 +172,21 @@ def registration_keyboard() -> ReplyKeyboardMarkup:
     )
 
 
-def app_keyboard() -> InlineKeyboardMarkup:
+def app_keyboard(user_id: int) -> InlineKeyboardMarkup:
+    with db_connect() as db:
+        row = db.execute(
+            "SELECT phone FROM users WHERE user_id = ?",
+            (user_id,),
+        ).fetchone()
+    digits = "".join(ch for ch in (row["phone"] if row else "") if ch.isdigit())
+    last4 = digits[-4:] if len(digits) >= 4 else "----"
+    app_url = f"{WEBAPP_URL}?card_last4={last4}"
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
                 InlineKeyboardButton(
                     text="Mini App'ni ochish",
-                    web_app=WebAppInfo(url=WEBAPP_URL),
+                    web_app=WebAppInfo(url=app_url),
                 )
             ]
         ]
@@ -198,7 +206,7 @@ async def send_welcome(message: Message) -> None:
     if WEBAPP_URL.startswith("https://"):
         await message.answer(
             text,
-            reply_markup=app_keyboard(),
+            reply_markup=app_keyboard(message.from_user.id),
             parse_mode="HTML",
         )
     else:
