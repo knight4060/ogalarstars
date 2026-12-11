@@ -99,3 +99,27 @@ footer span:first-child{color:var(--gold-light);font-weight:800}
 .empty-state small{font-size:11px;color:var(--muted)}
 .empty-line{width:34px;height:2px;background:var(--gold);border-radius:4px;margin-bottom:8px}
 @media(max-width:600px){.section-page{min-height:calc(100vh - 190px);padding:22px 18px}.section-page h2{font-size:25px}.section-page .back-button{margin-bottom:28px}}
+
+/* Premium black and gold balance card */
+.hero-balance{display:none}
+.bank-card{position:relative;isolation:isolate;overflow:hidden;justify-self:end;width:min(100%,370px);min-height:225px;padding:23px 25px;border:1px solid rgba(240,217,158,.55);border-radius:20px;background:radial-gradient(ellipse at 90% 0%,rgba(216,181,109,.25),transparent 42%),linear-gradient(135deg,#29251b 0%,#171816 48%,#090b0b 100%);box-shadow:0 24px 65px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.12)}
+.bank-card:before,.bank-card:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(240,217,158,.12);border-radius:50%;width:230px;height:230px;right:-100px;bottom:-155px}
+.bank-card:after{width:175px;height:175px;right:-70px;bottom:-125px}
+.bank-card-shine{position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.045) 48%,transparent 72%);pointer-events:none}
+.bank-card-top{display:flex;align-items:center;justify-content:space-between}
+.bank-chip{width:34px;height:26px;border:1px solid rgba(240,217,158,.7);border-radius:6px;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:4px;background:linear-gradient(135deg,#b9944f,#ead49b)}
+.bank-chip i{border:1px solid rgba(68,51,22,.55);border-radius:2px}
+.bank-card-type{font-size:8px;letter-spacing:.2em;color:#c9b783}
+.bank-card-label{margin-top:23px;font-size:8px;letter-spacing:.2em;color:#aaa18a}
+.bank-card-balance{display:flex;align-items:baseline;gap:9px;margin-top:5px}
+.bank-card-balance strong{font:800 36px Manrope,sans-serif;letter-spacing:-.05em;color:#fff8e8;font-variant-numeric:tabular-nums}
+.bank-card-balance span{font-size:8px;letter-spacing:.14em;color:var(--gold-light)}
+.bank-card-number{margin-top:18px;font:600 15px "DM Sans",sans-serif;letter-spacing:.13em;color:#e9dfc4;font-variant-numeric:tabular-nums}
+.bank-card-number b{font-weight:700;color:#fff4d5}
+.bank-card-bottom{display:flex;align-items:end;justify-content:space-between;margin-top:17px}
+.bank-card-bottom>div:first-child{display:grid;gap:4px}
+.bank-card-bottom small{font-size:7px;letter-spacing:.18em;color:#9e967f}
+.bank-card-bottom strong{font:700 9px Manrope;letter-spacing:.12em;color:#eee4ca}
+.bank-card-brand{text-align:right;font:800 11px Manrope;line-height:1.1;letter-spacing:.12em;color:#e9d29a}
+.bank-card-brand em{font-style:normal;color:#a88b50}
+@media(max-width:760px){.bank-card{justify-self:stretch;width:100%;min-height:218px;padding:21px 22px}.bank-card-balance strong{font-size:34px}}
