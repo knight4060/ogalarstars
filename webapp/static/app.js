@@ -24,7 +24,7 @@ if(cardHolder&&user?.first_name) cardHolder.textContent=(user.first_name+(user.l
 const cardNumber=$("card-number");
 const cardLast4=new URLSearchParams(window.location.search).get("card_last4");
 if(cardNumber&&/^\d{4}$/.test(cardLast4||"")) cardNumber.innerHTML="XXXX XXXX XXXX <b>"+cardLast4+"</b>";
-const home=$("home");
+const home=document.querySelector("#home > .hero");
 const pages={giveaway:$("page-giveaway"),cases:$("page-cases"),games:$("page-games"),rewards:$("page-rewards")};
 const dockItems=document.querySelectorAll(".dock-item");
 function setActiveDock(page){dockItems.forEach(item=>item.classList.toggle("active",item.dataset.page===page||(page==="home"&&item.dataset.dock==="home")));}
