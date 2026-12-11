@@ -1,0 +1,5 @@
+{
+  "outputDirectory": "webapp/static",
+  "cleanUrls": true,
+  "trailingSlash": false
+}
