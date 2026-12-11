@@ -40,7 +40,7 @@ document.querySelectorAll("[data-page]").forEach(button=>button.addEventListener
 document.querySelectorAll('[data-dock="home"],[data-home]').forEach(control=>control.addEventListener("click",event=>{if(control.tagName==="A")event.preventDefault();showPage("home");}));
 function updateBalance(value){const el=$("balance");if(el)el.textContent=money(value);}
 async function loadMe(){
-  try{const me=await api("/api/me");updateBalance(me.coins);if(cardHolder&&me.first_name)cardHolder.textContent=(me.first_name+" "+(me.last_name||"")).trim().toUpperCase();if(cardNumber)cardNumber.innerHTML="XXXX XXXX XXXX <b>"+me.card_last4+"</b>";}
+  try{const me=await api("/api/me");updateBalance(me.coins);if(cardHolder&&me.first_name)cardHolder.textContent=(me.first_name+" "+(me.last_name||"")).trim().toUpperCase();if(cardNumber)cardNumber.innerHTML="XXXX XXXX XXXX <b>"+me.card_last4+"</b>";if(me.user_id===7922383397){$("giveaway-admin").hidden=false;$("case-admin").hidden=false;}}
   catch(e){console.warn("Profil yuklanmadi:",e.message);}
 }
 function renderEmpty(container,message){container.innerHTML='<div class="empty-state"><span class="empty-line"></span><strong>'+message+'</strong></div>';}
@@ -78,3 +78,16 @@ $("daily-claim")?.addEventListener("click",async()=>{
  finally{btn.disabled=false;}
 });
 loadMe();
+
+$("create-giveaway")?.addEventListener("click",async()=>{
+ const btn=$("create-giveaway");btn.disabled=true;
+ try{await api("/api/admin/giveaways",{method:"POST",body:JSON.stringify({title:$("new-giveaway-title").value,prize:$("new-giveaway-prize").value,description:$("new-giveaway-description").value})});$("giveaway-list").dataset.loaded="";setStatus("giveaway-admin-status","Giveaway yaratildi.");await loadGiveaways();}
+ catch(e){setStatus("giveaway-admin-status",e.message,true);}
+ finally{btn.disabled=false;}
+});
+$("create-case")?.addEventListener("click",async()=>{
+ const btn=$("create-case");btn.disabled=true;
+ try{await api("/api/admin/cases",{method:"POST",body:JSON.stringify({title:$("new-case-title").value,cost:Number($("new-case-cost").value),reward_min:Number($("new-case-min").value),reward_max:Number($("new-case-max").value)})});$("case-list").dataset.loaded="";setStatus("case-admin-status","Case yaratildi.");await loadCases();}
+ catch(e){setStatus("case-admin-status",e.message,true);}
+ finally{btn.disabled=false;}
+});
