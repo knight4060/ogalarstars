@@ -11,13 +11,13 @@ if (user?.photo_url) {
   avatar.style.backgroundImage = 'url("' + user.photo_url + '")';
   avatar.style.backgroundSize = 'cover';
 }
-const sections = {
-  giveaway: ['Stars Giveaway', 'Faol giveawaylar va qatnashish shartlari shu yerda ko‘rsatiladi. Hozircha faol giveaway yo‘q.'],
-  cases: ['Open Case', 'Case mukofotlari, ochiq ehtimolliklar va bepul ochish imkoniyatlari shu yerda bo‘ladi.'],
-  games: ['Mini Games', 'Mini o‘yinlar va kunlik challenge’lar tez orada qo‘shiladi.'],
-  rewards: ['My Rewards', 'Admin tasdiqlagan yutuqlaring va sovrin topshirish holati shu yerda ko‘rinadi.']
+const home = document.getElementById('home');
+const pages = {
+  giveaway: document.getElementById('page-giveaway'),
+  cases: document.getElementById('page-cases'),
+  games: document.getElementById('page-games'),
+  rewards: document.getElementById('page-rewards')
 };
-const panel = document.getElementById('contentPanel');
 const dockItems = document.querySelectorAll('.dock-item');
 function setActiveDock(page) {
   dockItems.forEach(item => {
@@ -25,30 +25,21 @@ function setActiveDock(page) {
     item.classList.toggle('active', active);
   });
 }
-function openSection(page) {
-  const section = sections[page];
-  if (!section) return;
-  document.getElementById('panelTitle').textContent = section[0];
-  document.getElementById('panelText').textContent = section[1];
-  panel.hidden = false;
+function showPage(page) {
+  const isHome = page === 'home';
+  home.hidden = !isHome;
+  Object.entries(pages).forEach(([key, element]) => {
+    element.hidden = key !== page;
+  });
   setActiveDock(page);
-  panel.scrollIntoView({behavior:'smooth', block:'center'});
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('[data-page]').forEach(button => {
-  button.addEventListener('click', () => openSection(button.dataset.page));
+  button.addEventListener('click', () => showPage(button.dataset.page));
 });
-document.querySelectorAll('[data-dock="home"]').forEach(link => {
-  link.addEventListener('click', () => {
-    panel.hidden = true;
-    setActiveDock('home');
+document.querySelectorAll('[data-dock="home"],[data-home]').forEach(control => {
+  control.addEventListener('click', event => {
+    if (control.tagName === 'A') event.preventDefault();
+    showPage('home');
   });
-});
-document.getElementById('backButton').addEventListener('click', () => {
-  panel.hidden = true;
-  setActiveDock('home');
-});
-document.getElementById('dailyButton').addEventListener('click', () => {
-  const message = 'Daily Bonus server bilan ulangandan keyin yoqiladi. Hozircha demo interfeys.';
-  if (tg?.showAlert) tg.showAlert(message);
-  else window.alert(message);
 });
