@@ -24,7 +24,6 @@ BOT_TOKEN = (
 )
 WEBAPP_URL = os.getenv("WEBAPP_URL", "").strip()
 
-# Admin IDs can be changed/extended in the hosting panel with ADMIN_IDS.
 ADMIN_IDS = {7922383397}
 ADMIN_IDS.update(
     int(value.strip())
@@ -78,7 +77,7 @@ def request_keyboard(request_id: int) -> InlineKeyboardMarkup:
                     callback_data=f"gift:a:{request_id}",
                 ),
                 InlineKeyboardButton(
-                    text="❌ Bekor qilish",
+                    text="✖️ Bekor qilish",
                     callback_data=f"gift:r:{request_id}",
                 ),
             ]
@@ -87,11 +86,7 @@ def request_keyboard(request_id: int) -> InlineKeyboardMarkup:
 
 
 async def send_gift_request(user_id: int, gift_name: str, requested_by: int) -> int:
-    """Create a pending prize request and send its approval card to every admin.
-
-    Call this function from giveaway/winner logic BEFORE sending or transferring
-    any prize. It deliberately does not deliver the NFT or other prize.
-    """
+    """Create a pending prize request. Call before delivering any prize."""
     gift_name = gift_name.strip()[:120]
     if not gift_name:
         raise ValueError("Gift name cannot be empty.")
@@ -117,13 +112,17 @@ async def send_gift_request(user_id: int, gift_name: str, requested_by: int) -> 
         username = "profil olinmadi"
 
     card = (
-        "🎁 <b>Yangi sovg'a so'rovi</b>\n\n"
-        f"👤 G'olib: {winner_name}\n"
+        "🎁 <b>YANGI SOVG'A SO'ROVI</b>\n"
+        "━━━━━━━━━━━━━━\n\n"
+        "👤 <b>G'olib</b>\n"
+        f"{winner_name}\n"
         f"🔗 {html.escape(username)}\n"
-        f"🆔 User ID: <code>{user_id}</code>\n"
-        f"🏆 Sovg'a: <b>{html.escape(gift_name)}</b>\n"
-        f"📌 So'rov: <code>#{request_id}</code>\n\n"
-        "Sovg'ani berishdan oldin qaror qil:"
+        f"🆔 <code>{user_id}</code>\n\n"
+        "🏆 <b>Sovrin</b>\n"
+        f"{html.escape(gift_name)}\n\n"
+        f"📌 So'rov: <code>#{request_id}</code>\n"
+        "━━━━━━━━━━━━━━\n"
+        "❔ Sovrinni berishni tasdiqlaysanmi?"
     )
 
     for admin_id in ADMIN_IDS:
@@ -142,12 +141,17 @@ async def send_gift_request(user_id: int, gift_name: str, requested_by: int) -> 
 
 @dp.message(CommandStart())
 async def start(message: Message) -> None:
-    first_name = message.from_user.first_name if message.from_user else "do'stim"
+    first_name = html.escape(
+        message.from_user.first_name if message.from_user else "do'stim"
+    )
     text = (
-        f"Salom, {first_name}!\n\n"
-        "⭐ OG'ALAR STARS'ga xush kelibsan!\n\n"
-        "Stars giveawaylari, mini-o'yinlar va sovrinlar "
-        "bilan tanishish uchun Mini App'ni och."
+        f"👋 Salom, {first_name}!\n\n"
+        "⭐ <b>OG'ALAR STARS</b>ga xush kelibsan!\n"
+        "━━━━━━━━━━━━━━\n\n"
+        "🎁 Giveaway'larda qatnash\n"
+        "🎮 Mini-o'yinlarni sinab ko'r\n"
+        "🏆 Sovrinlarni yutib ol\n\n"
+        "✨ Omad yor bo'lsin!"
     )
 
     if WEBAPP_URL.startswith("https://"):
@@ -155,15 +159,18 @@ async def start(message: Message) -> None:
             inline_keyboard=[
                 [
                     InlineKeyboardButton(
-                        text="⭐ Starslarni shu yerdan oling",
+                        text="🚀 Mini App'ni ochish",
                         web_app=WebAppInfo(url=WEBAPP_URL),
                     )
                 ]
             ]
         )
-        await message.answer(text, reply_markup=keyboard)
+        await message.answer(text, reply_markup=keyboard, parse_mode="HTML")
     else:
-        await message.answer(text + "\n\nMini App tez orada ishga tushadi.")
+        await message.answer(
+            text + "\n\n⏳ <i>Mini App tez orada ishga tushadi.</i>",
+            parse_mode="HTML",
+        )
 
 
 @dp.message(Command("gift_request"))
@@ -172,27 +179,35 @@ async def gift_request_command(message: Message) -> None:
         await message.answer("⛔ Bu buyruq faqat admin uchun.")
         return
 
-    # Usage: /gift_request USER_ID | NFT nomi
     raw = message.text.partition(" ")[2].strip() if message.text else ""
     if "|" not in raw:
         await message.answer(
-            "📌 Foydalanish:\n"
-            "<code>/gift_request USER_ID | NFT nomi</code>\n\n"
-            "Masalan: <code>/gift_request 123456789 | NFT Gift</code>",
+            "📝 <b>Buyruq shakli</b>\n"
+            "━━━━━━━━━━━━━━\n"
+            "<code>/gift_request USER_ID | Sovrin nomi</code>\n\n"
+            "💡 <b>Misol</b>\n"
+            "<code>/gift_request 123456789 | NFT Gift</code>",
             parse_mode="HTML",
         )
         return
 
     user_text, gift_name = (part.strip() for part in raw.split("|", 1))
     if not user_text.isdigit() or not gift_name:
-        await message.answer("⚠️ User ID raqam va sovg'a nomi to'g'ri kiritilsin.")
+        await message.answer(
+            "⚠️ <b>Ma'lumot noto'g'ri.</b>\n"
+            "🆔 User ID raqam bo'lishi kerak.\n"
+            "🎁 Sovrin nomini ham yoz.",
+            parse_mode="HTML",
+        )
         return
 
     request_id = await send_gift_request(
         int(user_text), gift_name, message.from_user.id
     )
     await message.answer(
-        f"📨 So'rov adminga yuborildi. ID: <code>#{request_id}</code>",
+        "📨 <b>So'rov adminga yuborildi!</b>\n\n"
+        f"🆔 So'rov: <code>#{request_id}</code>\n"
+        "⏳ Tasdiqlash kutilmoqda.",
         parse_mode="HTML",
     )
 
@@ -215,17 +230,28 @@ async def pending_gifts_command(message: Message) -> None:
         ).fetchall()
 
     if not rows:
-        await message.answer("📭 Hozir kutilayotgan sovg'a so'rovlari yo'q.")
+        await message.answer(
+            "📭 <b>Kutilayotgan so'rov yo'q.</b>\n\n"
+            "✨ Yangi sovg'a so'rovlari shu yerda chiqadi.",
+            parse_mode="HTML",
+        )
         return
 
-    await message.answer(f"🎁 Kutilayotgan so'rovlar: {len(rows)} ta")
+    await message.answer(
+        f"🎁 <b>KUTILAYOTGAN SOVG'ALAR</b>\n"
+        f"📦 Jami: <b>{len(rows)} ta</b>",
+        parse_mode="HTML",
+    )
     for row in rows:
         await message.answer(
-            "🎁 <b>Sovg'a so'rovi</b>\n"
-            f"🆔 #{row['id']}\n"
+            "🎁 <b>SOVG'A SO'ROVI</b>\n"
+            "━━━━━━━━━━━━━━\n"
+            f"🆔 So'rov: <code>#{row['id']}</code>\n"
             f"👤 User: <code>{row['user_id']}</code>\n"
-            f"🏆 Sovg'a: <b>{html.escape(row['gift_name'])}</b>\n"
-            f"🕒 {html.escape(row['created_at'])}",
+            f"🏆 Sovrin: <b>{html.escape(row['gift_name'])}</b>\n"
+            f"🕒 Sana: {html.escape(row['created_at'])}\n"
+            "━━━━━━━━━━━━━━\n"
+            "❔ Qaror qil:",
             reply_markup=request_keyboard(row["id"]),
             parse_mode="HTML",
         )
@@ -241,11 +267,11 @@ async def decide_gift_request(callback: CallbackQuery) -> None:
         _, action, request_id_text = callback.data.split(":")
         request_id = int(request_id_text)
     except (ValueError, AttributeError):
-        await callback.answer("Noto'g'ri so'rov.", show_alert=True)
+        await callback.answer("⚠️ So'rov formati noto'g'ri.", show_alert=True)
         return
 
     if action not in {"a", "r"}:
-        await callback.answer("Noma'lum amal.", show_alert=True)
+        await callback.answer("⚠️ Noma'lum amal.", show_alert=True)
         return
 
     new_status = "approved" if action == "a" else "rejected"
@@ -266,7 +292,7 @@ async def decide_gift_request(callback: CallbackQuery) -> None:
 
     if changed != 1:
         await callback.answer(
-            "Bu so'rov avval ko'rib chiqilgan yoki topilmadi.",
+            "ℹ️ Bu so'rov oldin ko'rib chiqilgan yoki topilmadi.",
             show_alert=True,
         )
         if callback.message:
@@ -274,7 +300,7 @@ async def decide_gift_request(callback: CallbackQuery) -> None:
         return
 
     if not row:
-        await callback.answer("So'rov topilmadi.", show_alert=True)
+        await callback.answer("⚠️ So'rov topilmadi.", show_alert=True)
         return
 
     gift_name = row["gift_name"]
@@ -282,34 +308,48 @@ async def decide_gift_request(callback: CallbackQuery) -> None:
 
     if action == "a":
         winner_text = (
-            "🎉 <b>Tabriklaymiz!</b>\n\n"
-            f"🏆 Sen <b>{html.escape(gift_name)}</b> sovg'asini yutding!\n"
-            "📦 Sovg'ang yo'lda. Tez orada yetkaziladi!\n\n"
-            "⭐ OG'ALAR STARS"
+            "🎉 <b>TABRIKLAYMIZ!</b>\n"
+            "━━━━━━━━━━━━━━\n\n"
+            f"🏆 Sovrin: <b>{html.escape(gift_name)}</b>\n"
+            "📦 Sovg'ang tayyorlanmoqda.\n"
+            "🚚 Sovg'ang yo'lda — tez orada yetkaziladi!\n\n"
+            "💫 OG'ALAR STARS"
         )
-        admin_text = f"✅ #{request_id} tasdiqlandi. G'olibga xabar yuborildi."
+        admin_text = (
+            "✅ <b>TASDIQLANDI</b>\n"
+            "📨 G'olibga xabar yuborildi."
+        )
     else:
         winner_text = (
-            "📩 <b>Sovg'a so'rovi bekor qilindi.</b>\n\n"
-            f"🎁 Sovg'a: {html.escape(gift_name)}\n"
-            "ℹ️ Batafsil ma'lumot uchun admin bilan bog'lan."
+            "😔 <b>SOVG'A SO'ROVI BEKOR QILINDI</b>\n"
+            "━━━━━━━━━━━━━━\n\n"
+            f"🎁 Sovrin: <b>{html.escape(gift_name)}</b>\n"
+            "📩 Savoling bo'lsa, admin bilan bog'lan."
         )
-        admin_text = f"❌ #{request_id} bekor qilindi."
+        admin_text = "✖️ <b>BEKOR QILINDI</b>"
 
     try:
         await bot.send_message(winner_id, winner_text, parse_mode="HTML")
         delivery_note = ""
     except Exception:
         logger.exception("Could not notify winner %s", winner_id)
-        delivery_note = "\n⚠️ G'olibga xabar yuborilmadi (botni avval /start qilishi kerak bo'lishi mumkin)."
+        delivery_note = (
+            "\n\n⚠️ <b>Xabar yuborilmadi.</b>\n"
+            "Foydalanuvchi botga /start bosmagan bo'lishi mumkin."
+        )
+        if action == "a":
+            admin_text = "✅ <b>TASDIQLANDI</b>\n⚠️ G'olibga xabar yuborilmadi."
 
     if callback.message:
         await callback.message.edit_text(
             (callback.message.text or "🎁 Sovg'a so'rovi")
-            + f"\n\n{admin_text}{delivery_note}",
+            + "\n\n━━━━━━━━━━━━━━\n"
+            + admin_text
+            + delivery_note,
             reply_markup=None,
+            parse_mode="HTML",
         )
-    await callback.answer("Qaror saqlandi.")
+    await callback.answer("✅ Qaror saqlandi.")
 
 
 async def main() -> None:
