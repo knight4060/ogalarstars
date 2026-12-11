@@ -13,6 +13,9 @@ from aiogram.types import (
     InlineKeyboardButton,
     Message,
     WebAppInfo,
+    ReplyKeyboardMarkup,
+    KeyboardButton,
+    ReplyKeyboardRemove,
 )
 
 logging.basicConfig(level=logging.INFO)
@@ -48,6 +51,17 @@ def db_connect():
 
 def init_db():
     with db_connect() as db:
+        db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                user_id INTEGER PRIMARY KEY,
+                phone TEXT NOT NULL,
+                first_name TEXT,
+                username TEXT,
+                registered_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
         db.execute(
             """
             CREATE TABLE IF NOT EXISTS gift_requests (
@@ -139,38 +153,122 @@ async def send_gift_request(user_id: int, gift_name: str, requested_by: int) -> 
     return request_id
 
 
-@dp.message(CommandStart())
-async def start(message: Message) -> None:
+def is_registered(user_id: int) -> bool:
+    with db_connect() as db:
+        return db.execute(
+            "SELECT 1 FROM users WHERE user_id = ?",
+            (user_id,),
+        ).fetchone() is not None
+
+
+def registration_keyboard() -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="Telefon raqamni ulashish", request_contact=True)]
+        ],
+        resize_keyboard=True,
+        one_time_keyboard=True,
+        input_field_placeholder="Kontaktni yuborish",
+    )
+
+
+def app_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="Mini App'ni ochish",
+                    web_app=WebAppInfo(url=WEBAPP_URL),
+                )
+            ]
+        ]
+    )
+
+
+async def send_welcome(message: Message) -> None:
     first_name = html.escape(
         message.from_user.first_name if message.from_user else "do'stim"
     )
     text = (
-        f"👋 Salom, {first_name}!\n\n"
-        "⭐ <b>OG'ALAR STARS</b>ga xush kelibsan!\n"
-        "━━━━━━━━━━━━━━\n\n"
-        "🎁 Giveaway'larda qatnash\n"
-        "🎮 Mini-o'yinlarni sinab ko'r\n"
-        "🏆 Sovrinlarni yutib ol\n\n"
-        "✨ Omad yor bo'lsin!"
+        f"Salom, {first_name}!\\n\\n"
+        "<b>OG'ALAR STARS</b>ga xush kelibsan!\\n"
+        "Giveaway'larda qatnash, mini-o'yinlarni sinab ko'r "
+        "va sovrinlarni yutib ol."
     )
-
     if WEBAPP_URL.startswith("https://"):
-        keyboard = InlineKeyboardMarkup(
-            inline_keyboard=[
-                [
-                    InlineKeyboardButton(
-                        text="🚀 Mini App'ni ochish",
-                        web_app=WebAppInfo(url=WEBAPP_URL),
-                    )
-                ]
-            ]
-        )
-        await message.answer(text, reply_markup=keyboard, parse_mode="HTML")
-    else:
         await message.answer(
-            text + "\n\n⏳ <i>Mini App tez orada ishga tushadi.</i>",
+            text,
+            reply_markup=app_keyboard(),
             parse_mode="HTML",
         )
+    else:
+        await message.answer(
+            text + "\\n\\nMini App tez orada ishga tushadi.",
+            parse_mode="HTML",
+        )
+
+
+@dp.message(CommandStart())
+async def start(message: Message) -> None:
+    if not message.from_user:
+        return
+
+    if is_registered(message.from_user.id):
+        await send_welcome(message)
+        return
+
+    await message.answer(
+        "<b>Ro'yxatdan o'tish</b>\\n\\n"
+        "OG'ALAR STARS'dan foydalanish uchun telefon raqamingni "
+        "kontakt orqali ulash. Raqam kartangning oxirgi 4 raqamini "
+        "ko'rsatish uchun ishlatiladi.",
+        reply_markup=registration_keyboard(),
+        parse_mode="HTML",
+    )
+
+
+@dp.message(F.contact)
+async def register_contact(message: Message) -> None:
+    if not message.from_user or not message.contact:
+        return
+
+    contact = message.contact
+    if contact.user_id != message.from_user.id:
+        await message.answer(
+            "Faqat o'zingga tegishli telefon kontaktini yubor. "
+            "Quyidagi tugma orqali ulash.",
+            reply_markup=registration_keyboard(),
+        )
+        return
+
+    phone = contact.phone_number.strip()
+    if not phone:
+        await message.answer("Telefon raqamini o'qib bo'lmadi. Qayta urinib ko'r.")
+        return
+
+    with db_connect() as db:
+        db.execute(
+            """
+            INSERT INTO users (user_id, phone, first_name, username)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET
+                phone = excluded.phone,
+                first_name = excluded.first_name,
+                username = excluded.username
+            """,
+            (
+                message.from_user.id,
+                phone,
+                message.from_user.first_name,
+                message.from_user.username,
+            ),
+        )
+
+    await message.answer(
+        "Ro'yxatdan o'tish muvaffaqiyatli yakunlandi.",
+        reply_markup=ReplyKeyboardRemove(),
+    )
+    await send_welcome(message)
 
 
 @dp.message(Command("gift_request"))
