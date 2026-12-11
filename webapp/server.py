@@ -60,6 +60,10 @@ def init_db():
             status TEXT NOT NULL DEFAULT 'received',
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE TABLE IF NOT EXISTS player_progress (
+            user_id INTEGER PRIMARY KEY, xp INTEGER NOT NULL DEFAULT 0,
+            energy INTEGER NOT NULL DEFAULT 100, energy_updated REAL NOT NULL DEFAULT 0
+        );
         """)
         if con.execute("SELECT COUNT(*) FROM cases").fetchone()[0] == 0:
             con.executemany(
@@ -92,6 +96,7 @@ def telegram_user(init_data: str):
         if not registered:
             raise HTTPException(403, "Avval botda /start bosib telefon raqamingni tasdiqla.")
         con.execute("INSERT OR IGNORE INTO balances(user_id,coins) VALUES(?,0)", (user_id,))
+        con.execute("INSERT OR IGNORE INTO player_progress(user_id,energy,energy_updated) VALUES(?,100,?)", (user_id,time.time()))
     return user_id, user
 
 
@@ -198,6 +203,44 @@ async def daily_game(authorization: str | None = Header(default=None)):
                     (user_id,"Kunlik mini-o'yin bonusi","+50 OGALAR COINS","received"))
         balance = con.execute("SELECT coins FROM balances WHERE user_id=?", (user_id,)).fetchone()["coins"]
     return {"ok": True, "reward": 50, "balance": balance}
+
+
+@app.get("/api/player/progress")
+async def player_progress(authorization: str | None = Header(default=None)):
+    user_id, _ = auth(authorization)
+    now = time.time()
+    with db() as con:
+        con.execute("INSERT OR IGNORE INTO player_progress(user_id,energy,energy_updated) VALUES(?,100,?)",(user_id,now))
+        row=con.execute("SELECT xp,energy,energy_updated FROM player_progress WHERE user_id=?",(user_id,)).fetchone()
+        restored=min(100,int((now-row["energy_updated"])/300))
+        energy=min(100,row["energy"]+restored)
+        updated=row["energy_updated"]+(restored*300)
+        con.execute("UPDATE player_progress SET energy=?,energy_updated=? WHERE user_id=?",(energy,updated,user_id))
+    level=(row["xp"]//100)+1
+    xp=row["xp"]%100
+    return {"level":level,"xp":xp,"next_level_xp":100,"xp_percent":xp,"energy":energy,"max_energy":100}
+
+@app.post("/api/games/finish")
+async def finish_game(payload: dict, authorization: str | None = Header(default=None)):
+    user_id, _ = auth(authorization)
+    game=str(payload.get("game",""))
+    if game not in {"memory","merge"}:
+        raise HTTPException(400,"Oyin turi notogri.")
+    now=time.time()
+    with db() as con:
+        con.execute("INSERT OR IGNORE INTO player_progress(user_id,energy,energy_updated) VALUES(?,100,?)",(user_id,now))
+        row=con.execute("SELECT xp,energy,energy_updated FROM player_progress WHERE user_id=?",(user_id,)).fetchone()
+        restored=min(100,int((now-row["energy_updated"])/300))
+        energy=min(100,row["energy"]+restored)
+        if energy<10:
+            raise HTTPException(400,"Energy yetarli emas. 5 daqiqada 1 energy tiklanadi.")
+        xp_gain=25 if game=="memory" else 15
+        new_energy=energy-10
+        con.execute("UPDATE player_progress SET xp=xp+?,energy=?,energy_updated=? WHERE user_id=?",(xp_gain,new_energy,now,user_id))
+        con.execute("UPDATE balances SET coins=coins+5 WHERE user_id=?",(user_id,))
+        con.execute("INSERT INTO rewards(user_id,title,details,status) VALUES(?,?,?,?)",(user_id,"Mini game mukofoti",f"+{xp_gain} XP, +5 coins","received"))
+        coins=con.execute("SELECT coins FROM balances WHERE user_id=?",(user_id,)).fetchone()["coins"]
+    return {"ok":True,"xp_gained":xp_gain,"energy":new_energy,"coins":coins}
 
 
 @app.get("/api/rewards")
