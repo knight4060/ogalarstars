@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100c18">
+  <title>OG'ALAR STARS</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark">★</div>
+      <div class="brand-copy">
+        <div class="brand-name">OG'ALAR <span>STARS</span></div>
+        <div class="brand-caption">PLAY · WIN · COLLECT</div>
+      </div>
+      <div class="avatar" id="avatar">★</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">WELCOME TO THE ARENA</div>
+        <h1>Omadingni <span>sinab ko'r.</span></h1>
+        <p>O'yinlarda qatnash, giveawaylarni kuzat va kolleksiyangni yig'.</p>
+        <div class="balance-card">
+          <div>
+            <div class="muted-label">SENING OGALAR COINS</div>
+            <div class="balance"><span>✦</span> <strong id="balance">0</strong></div>
+          </div>
+          <div class="level-pill">LEVEL 1</div>
+        </div>
+      </section>
+
+      <section class="section-heading">
+        <div><div class="eyebrow">DISCOVER</div><h2>Bo'limlar</h2></div>
+        <span class="live-dot">LIVE</span>
+      </section>
+
+      <section class="feature-grid">
+        <button class="feature-card giveaway" data-page="giveaway">
+          <span class="feature-icon">🎁</span><span class="feature-title">Giveaway</span>
+          <span class="feature-sub">Stars sovrinlari</span>
+          <span class="card-arrow">↗</span>
+        </button>
+        <button class="feature-card cases" data-page="cases">
+          <span class="feature-icon">📦</span><span class="feature-title">Open Case</span>
+          <span class="feature-sub">Sovrinli qutilar</span>
+          <span class="card-arrow">↗</span>
+        </button>
+        <button class="feature-card games" data-page="games">
+          <span class="feature-icon">🎮</span><span class="feature-title">Mini Games</span>
+          <span class="feature-sub">O'yna va coin yig'</span>
+          <span class="card-arrow">↗</span>
+        </button>
+        <button class="feature-card rewards" data-page="rewards">
+          <span class="feature-icon">🏆</span><span class="feature-title">My Rewards</span>
+          <span class="feature-sub">Yutuqlaring</span>
+          <span class="card-arrow">↗</span>
+        </button>
+      </section>
+
+      <section class="daily-card">
+        <div class="daily-symbol">✦</div>
+        <div class="daily-copy"><strong>Daily Bonus</strong><span>Har kuni kirib bonus ol</span></div>
+        <button id="dailyButton" class="claim-button">CLAIM</button>
+      </section>
+
+      <section id="contentPanel" class="content-panel" hidden>
+        <button id="backButton" class="back-button">← Bosh sahifa</button>
+        <div class="eyebrow">OG'ALAR STARS</div>
+        <h2 id="panelTitle">Bo'lim</h2>
+        <p id="panelText">Tez orada.</p>
+      </section>
+
+      <p class="notice">Ogalar Coins — platformaning ichki ballari, haqiqiy Telegram Stars emas. Sovrinlar admin tomonidan tekshiriladi va qo'lda topshiriladi.</p>
+    </main>
+    <footer>OG'ALAR STARS <span>·</span> COMMUNITY REWARDS</footer>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
