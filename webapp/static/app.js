@@ -27,7 +27,7 @@ if(cardNumber&&/^\d{4}$/.test(cardLast4||"")) cardNumber.innerHTML="XXXX XXXX XX
 const home=document.querySelector("#home > .hero");
 const pages={giveaway:$("page-giveaway"),cases:$("page-cases"),games:$("page-games"),rewards:$("page-rewards"),prizes:$("page-prizes")};
 const dockItems=document.querySelectorAll(".dock-item");
-function setActiveDock(page){dockItems.forEach(item=>item.classList.toggle("active",item.dataset.page===page||(page==="home"&&item.dataset.dock==="home")));}
+function setActiveDock(page){const activePage=page==="prizes"?"games":page;dockItems.forEach(item=>item.classList.toggle("active",item.dataset.page===activePage||(page==="home"&&item.dataset.dock==="home")));}
 function showPage(page){
   home.hidden=page!=="home";
   Object.entries(pages).forEach(([key,el])=>el.hidden=key!==page);
@@ -110,6 +110,7 @@ function openMiniGame(name){
 }
 document.querySelectorAll("[data-open-game]").forEach(row=>row.addEventListener("click",()=>openMiniGame(row.dataset.openGame)));
 $("open-prizes")?.addEventListener("click",()=>window.ogShowPage("prizes"));
+$("back-to-games")?.addEventListener("click",()=>window.ogShowPage("games"));
 
 function initMemory(){
  const grid=$("memory-grid"); if(!grid)return;
