@@ -141,56 +141,69 @@ function initMemory(){
 }
 function initGiftMerge(){
  const grid=$("merge-grid");if(!grid)return;
- const size=16,board=Array(size).fill(null);
- let dragFrom=null,selected=null,mergeCount=0;
- const art={heart:"/static/gifts/heart.webp",bear:"/static/gifts/bear.webp"};
+ const board=Array(16).fill(null);
+ let drag=null;
+ const art={heart:"/static/gifts/heart.svg",bear:"/static/gifts/bear.svg"};
  function draw(){
   grid.innerHTML=board.map((gift,i)=>{
-   const img=gift?'<img src="'+art[gift]+'" alt="'+(gift==="heart"?"Heart Gift":"Bear Gift")+'" draggable="false">':"";
+   const img=gift?'<img src="'+art[gift]+'" alt="'+(gift==="heart"?"Telegram Heart Gift":"Telegram Bear Gift")+'" draggable="false" loading="eager">':"";
    return '<button type="button" class="merge-slot '+(gift?"has-gift "+gift:"empty")+'" data-slot="'+i+'" aria-label="'+(gift?gift+" gift":"Bo‘sh joy")+'">'+img+'</button>';
   }).join("");
+  grid.querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>{img.alt="Gift rasmi yuklanmadi";img.classList.add("image-error");}));
   const count=board.filter(Boolean).length;
   $("merge-count").textContent=String(count);
   $("merge-bears").textContent=String(board.filter(x=>x==="bear").length);
-  $("merge-add").disabled=count===size;
+  $("merge-add").disabled=count===16;
  }
  function addHeart(){
   const i=board.indexOf(null);
   if(i<0){setStatus("merge-status","Maydon to‘la. Avval ikkita Heart Gift'ni birlashtir.");return;}
   board[i]="heart";draw();
-  setStatus("merge-status","Heart Gift qo‘shildi. Endi yurakni boshqa yurak ustiga sudra.");
+  setStatus("merge-status","Heart Gift qo‘shildi. Uni ikkinchi yurak ustiga sudra.");
  }
  function combine(from,to){
   if(from===to||!board[from]||!board[to])return;
   if(board[from]==="heart"&&board[to]==="heart"){
-   board[from]=null;board[to]="bear";mergeCount++;draw();
-   setStatus("merge-status","Ajoyib! Ikkita Heart Gift bitta Bear Gift'ga aylandi.");
-   return;
-  }
-  setStatus("merge-status","Hozircha faqat ikkita Heart Gift birlashadi.");
+   board[from]=null;board[to]="bear";draw();
+   setStatus("merge-status","Zo‘r! Ikkita Heart Gift bitta Bear Gift bo‘ldi.");
+  }else setStatus("merge-status","Faqat ikkita Heart Gift birlashadi.");
+ }
+ function clearDrag(){
+  if(!drag)return;
+  const el=grid.querySelector('[data-slot="'+drag.from+'"]');
+  if(el){el.classList.remove("dragging");el.style.transform="";el.style.zIndex="";}
+  drag=null;
  }
  grid.addEventListener("pointerdown",e=>{
   const tile=e.target.closest("[data-slot]");
-  if(!tile)return;
-  const i=Number(tile.dataset.slot);
-  if(!board[i])return;
-  dragFrom=i;selected=i;tile.classList.add("dragging");
-  try{tile.setPointerCapture(e.pointerId);}catch(_){}
+  if(!tile||!grid.contains(tile))return;
+  const from=Number(tile.dataset.slot);
+  if(!board[from])return;
+  e.preventDefault();
+  drag={from,pointerId:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  tile.classList.add("dragging");
+  try{grid.setPointerCapture(e.pointerId);}catch(_){}
+ });
+ grid.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
+  const el=grid.querySelector('[data-slot="'+drag.from+'"]');
+  if(el&&drag.moved)el.style.transform="translate3d("+dx+"px,"+dy+"px,0) scale(1.08)";
  });
  grid.addEventListener("pointerup",e=>{
-  if(dragFrom===null)return;
-  const from=dragFrom;dragFrom=null;
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  const from=drag.from,moved=drag.moved;
   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-slot]");
-  grid.querySelectorAll(".dragging").forEach(el=>el.classList.remove("dragging"));
-  if(target&&grid.contains(target))combine(from,Number(target.dataset.slot));
+  const to=target&&grid.contains(target)?Number(target.dataset.slot):-1;
+  clearDrag();
+  if(moved&&to>=0)combine(from,to);
  });
- grid.addEventListener("pointercancel",()=>{
-  dragFrom=null;grid.querySelectorAll(".dragging").forEach(el=>el.classList.remove("dragging"));
- });
+ grid.addEventListener("pointercancel",clearDrag);
  $("merge-add").addEventListener("click",addHeart);
  $("merge-restart").addEventListener("click",()=>{
-  board.fill(null);mergeCount=0;draw();
-  setStatus("merge-status","Maydon tozalandi. “Gift qo‘shish”ni bosib boshlagin.");
+  clearDrag();board.fill(null);draw();
+  setStatus("merge-status","Maydon tozalandi. Gift qo‘shish bilan boshlagin.");
  });
  draw();
 }
