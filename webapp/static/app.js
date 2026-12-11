@@ -35,6 +35,7 @@ function showPage(page){
   if(page==="giveaway") loadGiveaways();
   if(page==="cases") loadCases();
   if(page==="rewards") loadRewards();
+  if(page==="games") loadPlayerProgress();
 }
 window.ogShowPage = function(page){ if (!pages[page] && page !== "home") return; showPage(page); };
 document.querySelectorAll("[data-page]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();window.ogShowPage(button.dataset.page);}));
@@ -140,7 +141,7 @@ function initMemory(){
 function initGiftMerge(){
  const grid=$("merge-grid");if(!grid)return;
  const gifts=["gift-bear","gift-rose","gift-cake","gift-star","gift-diamond","gift-box","gift-secret","gift-premium"];
- let board=[],score=0,best=2;
+ let board=[],score=0,best=2,finishSent=false;
  function giftFor(v){return gifts[Math.min(7,Math.max(0,Math.round(Math.log2(v))-1))];}
  function spawn(){const empty=[];board.forEach((v,i)=>{if(!v)empty.push(i);});if(empty.length){const i=empty[Math.floor(Math.random()*empty.length)];board[i]=Math.random()<.9?2:4;}}
  function draw(){grid.innerHTML=board.map((v,i)=>'<div class="merge-tile '+(v?'v'+Math.min(v,2048):'empty')+'">'+(v?'<svg viewBox="0 0 64 64"><use href="/static/gifts.svg#'+giftFor(v)+'"/></svg>':'')+'</div>').join("");$("merge-score").textContent=String(score);$("merge-best").textContent=String(best);}
@@ -155,7 +156,7 @@ function initGiftMerge(){
    while(out.length<4)out.push(0);ids.forEach((id,k)=>board[id]=out[k]);
   }
   if(before===board.join(","))return;
-  spawn();best=Math.max(best,...board);draw();
+  spawn();best=Math.max(best,...board);draw();if(best>=2048&&!finishSent){finishSent=true;finishGame("merge",score);}
   if(!canMove())setStatus("merge-status","Joy qolmadi. Yangi o‘yin boshlashing mumkin.");
  }
  document.querySelectorAll("[data-merge]").forEach(btn=>btn.addEventListener("click",()=>move(btn.dataset.merge)));
