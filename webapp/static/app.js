@@ -96,3 +96,60 @@ $("create-case")?.addEventListener("click",async()=>{
 window.ogLoadGiveaways = loadGiveaways;
 window.ogLoadCases = loadCases;
 window.ogLoadRewards = loadRewards;
+
+
+/* MEMORY MATCH */
+(function(){
+ const grid=$("memory-grid");if(!grid)return;
+ const symbols=["◆","●","▲","■","★","✦","⬟","✚"];
+ let deck=[],open=[],matched=[],moves=0,lock=false;
+ function start(){
+  deck=[...symbols,...symbols].sort(()=>Math.random()-.5);open=[];matched=[];moves=0;lock=false;
+  $("memory-moves").textContent="0";$("memory-pairs").textContent="0/8";setStatus("memory-status","Kartalarni ochib juftini top.");
+  grid.innerHTML=deck.map((s,i)=>'<button class="memory-tile" type="button" data-memory="'+i+'">?</button>').join("");
+  grid.querySelectorAll("[data-memory]").forEach(btn=>btn.addEventListener("click",()=>flip(Number(btn.dataset.memory),btn)));
+ }
+ function flip(i,btn){
+  if(lock||matched.includes(i)||open.includes(i))return;
+  btn.textContent=deck[i];btn.classList.add("revealed");open.push(i);
+  if(open.length===2){
+   moves++;$("memory-moves").textContent=String(moves);
+   const [a,b]=open;
+   if(deck[a]===deck[b]){
+    matched.push(a,b);open=[];$("memory-pairs").textContent=(matched.length/2)+"/8";
+    [a,b].forEach(n=>grid.querySelector('[data-memory="'+n+'"]').classList.add("matched"));
+    if(matched.length===16)setStatus("memory-status","Ajoyib! Barcha juftlarni "+moves+" urinishda topding.");
+   }else{lock=true;setTimeout(()=>{[a,b].forEach(n=>{const el=grid.querySelector('[data-memory="'+n+'"]');if(el){el.textContent="?";el.classList.remove("revealed");}});open=[];lock=false;},750);}
+  }
+ }
+ $("memory-start").addEventListener("click",start);start();
+})();
+
+/* MERGE 2048 */
+(function(){
+ const grid=$("merge-grid");if(!grid)return;
+ let board=[],score=0,best=2;
+ function spawn(){const empty=[];board.forEach((v,i)=>{if(!v)empty.push(i);});if(empty.length){const i=empty[Math.floor(Math.random()*empty.length)];board[i]=Math.random()<.9?2:4;}}
+ function draw(){grid.innerHTML=board.map((v,i)=>'<div class="merge-tile '+(v?'v'+Math.min(v,2048):'empty')+'" data-cell="'+i+'">'+(v||"")+'</div>').join("");$("merge-score").textContent=String(score);$("merge-best").textContent=String(Math.max(best,...board));}
+ function reset(){board=Array(16).fill(0);score=0;spawn();spawn();draw();setStatus("merge-status","Bir xil sonlarni qo'shib, 2048 ga yetkaz!");}
+ function canMove(){for(let r=0;r<4;r++)for(let c=0;c<4;c++){const v=board[r*4+c];if(!v)return true;if(c<3&&v===board[r*4+c+1])return true;if(r<3&&v===board[(r+1)*4+c])return true;}return false;}
+ function move(dir){
+  const before=board.join(",");
+  for(let line=0;line<4;line++){
+   const ids=[];
+   for(let k=0;k<4;k++){let row=0,col=0;if(dir==="left"){row=line;col=k;}else if(dir==="right"){row=line;col=3-k;}else if(dir==="up"){row=k;col=line;}else{row=3-k;col=line;}ids.push(row*4+col);}
+   const vals=ids.map(i=>board[i]).filter(Boolean),out=[];
+   for(let j=0;j<vals.length;j++){if(vals[j]===vals[j+1]){out.push(vals[j]*2);score+=vals[j]*2;j++;}else out.push(vals[j]);}
+   while(out.length<4)out.push(0);ids.forEach((id,k)=>board[id]=out[k]);
+  }
+  if(before===board.join(","))return;
+  spawn();best=Math.max(best,...board);draw();
+  if(!canMove())setStatus("merge-status","O'yin tugadi. Yangi o'yin boshlashing mumkin.");
+  else if(best>=2048)setStatus("merge-status","Zo'r! 2048 ga yetding.");
+ }
+ document.querySelectorAll("[data-merge]").forEach(btn=>btn.addEventListener("click",()=>move(btn.dataset.merge)));
+ document.addEventListener("keydown",e=>{if(!pages.games.hidden){const map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};if(map[e.key]){e.preventDefault();move(map[e.key]);}}});
+ let sx=0,sy=0;grid.addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY;},{passive:true});
+ grid.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));},{passive:true});
+ $("merge-restart").addEventListener("click",reset);reset();
+})();
