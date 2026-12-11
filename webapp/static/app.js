@@ -145,7 +145,14 @@ function initGiftMerge(){
  let board=[],score=0,best=2,finishSent=false;
  function giftFor(v){return gifts[Math.min(7,Math.max(0,Math.round(Math.log2(v))-1))];}
  function spawn(){const empty=[];board.forEach((v,i)=>{if(!v)empty.push(i);});if(empty.length){const i=empty[Math.floor(Math.random()*empty.length)];board[i]=Math.random()<.9?2:4;}}
- function draw(){grid.innerHTML=board.map((v,i)=>'<div class="merge-tile '+(v?'v'+Math.min(v,2048):'empty')+'">'+(v?'<svg viewBox="0 0 64 64"><use href="/static/gifts.svg#'+giftFor(v)+'"/></svg>':'')+'</div>').join("");$("merge-score").textContent=String(score);$("merge-best").textContent=String(best);}
+ function draw(){
+  grid.innerHTML=board.map(v=>{
+   const index=v?Math.min(8,Math.max(0,Math.round(Math.log2(v))-1)):-1;
+   const pos=index<0?"":("background-position:"+((index%3)*50)+"% "+(Math.floor(index/3)*50)+"%;");
+   return '<div class="merge-tile '+(v?'v'+Math.min(v,2048):'empty')+'" '+(v?'style="background-image:url(https://static.content.images.frontend.dropstab.com/what_are_telegram_gifts_2_6ed9416b7a.webp);'+pos+'" aria-label="Telegram gift"':'aria-hidden="true"')+'></div>';
+  }).join("");
+  $("merge-score").textContent=String(score);$("merge-best").textContent=String(best);
+ }
  function reset(){board=Array(16).fill(0);score=0;best=2;spawn();spawn();draw();setStatus("merge-status","Bir xil Telegram giftlarini qo‘shib, keyingi giftni och.");}
  function canMove(){for(let r=0;r<4;r++)for(let c=0;c<4;c++){const v=board[r*4+c];if(!v)return true;if(c<3&&v===board[r*4+c+1])return true;if(r<3&&v===board[(r+1)*4+c])return true;}return false;}
  function move(dir){
@@ -162,8 +169,15 @@ function initGiftMerge(){
  }
  document.querySelectorAll("[data-merge]").forEach(btn=>btn.addEventListener("click",()=>move(btn.dataset.merge)));
  document.addEventListener("keydown",e=>{if(!$("game-merge").hidden){const map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};if(map[e.key]){e.preventDefault();move(map[e.key]);}}});
- let sx=0,sy=0;grid.addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY;},{passive:true});
- grid.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));},{passive:true});
+ let dragStart=null;
+ grid.addEventListener("pointerdown",e=>{dragStart={x:e.clientX,y:e.clientY};grid.setPointerCapture(e.pointerId);});
+ grid.addEventListener("pointerup",e=>{
+  if(!dragStart)return;
+  const dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;dragStart=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+  move(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
+ });
+ grid.addEventListener("pointercancel",()=>{dragStart=null;});
  $("merge-restart").addEventListener("click",reset);reset();
 }
 async function finishGame(kind,score){
