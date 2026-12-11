@@ -61,7 +61,10 @@
         <button class="back-button" data-home>← Bosh sahifa</button>
         <div class="eyebrow">O'YIN MAYDONI</div><h2>Mini Games</h2>
         <p class="page-description">Mini o'yinlar, challenge va coin yig'ish imkoniyatlari.</p>
-        <div class="game-card"><div><strong>Kunlik coin sinovi</strong><small>Har kuni bir marta 50 OGALAR COINS ol.</small></div><button class="action-button" id="daily-claim">50 coin olish</button></div><p class="inline-status" id="game-status" aria-live="polite"></p>
+        <div class="games-hub">
+          <article class="mini-game-card"><div class="mini-game-head"><div><span class="eyebrow">01 / MEMORY</span><h3>Memory Match</h3><p>Bir xil kartalarni top. Kamroq urinishda yut.</p></div><span class="game-mark">M</span></div><div class="memory-stats"><span>Urinishlar <b id="memory-moves">0</b></span><span>Topildi <b id="memory-pairs">0/8</b></span></div><div class="memory-grid" id="memory-grid"></div><div class="game-actions"><button class="action-button" id="memory-start">Qayta boshlash</button><span class="inline-status" id="memory-status">Kartalarni ochib juftini top.</span></div></article>
+          <article class="mini-game-card"><div class="mini-game-head"><div><span class="eyebrow">02 / MERGE</span><h3>Merge 2048</h3><p>Bir xil sonlarni birlashtirib, kattaroq son yarat.</p></div><span class="game-mark">2048</span></div><div class="merge-stats"><span>Ball <b id="merge-score">0</b></span><span>Eng katta <b id="merge-best">2</b></span></div><div class="merge-grid" id="merge-grid"></div><div class="merge-controls"><button data-merge="up">↑</button><div><button data-merge="left">←</button><button data-merge="down">↓</button><button data-merge="right">→</button></div></div><p class="inline-status" id="merge-status">Tugmalar yoki klaviatura strelkalaridan foydalan.</p><button class="action-button" id="merge-restart">Yangi o'yin</button></article>
+        </div>
       </section>
       <section id="page-rewards" class="section-page" hidden>
         <button class="back-button" data-home>← Bosh sahifa</button>
@@ -80,6 +83,6 @@
     </nav>
     <footer><span>OG'ALAR STARS</span><span>COMMUNITY REWARDS PLATFORM</span><span>© 2026</span></footer>
   </div>
-  <script src="/static/app.js?v=navfix5"></script>
+  <script src="/static/app.js?v=games1"></script>
 </body>
 </html>
