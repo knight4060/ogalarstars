@@ -187,3 +187,10 @@ footer span:first-child{color:var(--gold-light);font-weight:800}
 .prize-tier h3{margin:5px 0;font:800 13px Manrope}
 .prize-tier p{margin:0;color:var(--muted);font-size:10px}
 @media(max-width:480px){.section-page:has(.games-hub){padding:20px 16px}.game-row{padding:11px 12px}.player-progress{margin-top:18px}}
+
+.game-row-icon svg{width:31px;height:31px;display:block}
+.prize-art svg{width:48px;height:48px;display:block}
+.prize-tier{min-width:0}
+.prize-tier>div:last-child{min-width:0}
+.game-row-copy b,.game-row-copy small{white-space:normal}
+.prize-open,.game-row{appearance:none;-webkit-appearance:none}
