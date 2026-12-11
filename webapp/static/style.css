@@ -78,3 +78,13 @@ footer span:first-child{color:var(--gold-light);font-weight:800}
 @media(max-width:760px){.app-shell{width:min(100% - 36px,560px);padding-top:18px}.topbar{margin-bottom:22px}.top-nav{display:none}.hero{grid-template-columns:1fr;gap:25px;padding:30px 24px 43px;min-height:auto}.hero-balance{justify-self:stretch;width:100%}.hero-index{left:24px;bottom:15px}h1{font-size:43px}.section-heading{margin-top:32px}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.feature-card{min-height:165px;padding:16px}.feature-top{margin-bottom:19px}.daily-card{gap:12px;padding:15px}.claim-button{padding:11px 12px;font-size:8px}.daily-copy small{max-width:190px}footer{flex-wrap:wrap;font-size:7px}}
 @media(max-width:380px){.app-shell{width:calc(100% - 24px)}.hero{padding:25px 18px 42px}h1{font-size:38px}.feature-card{min-height:154px;padding:13px}.feature-title{font-size:14px}.daily-card{flex-wrap:wrap}.claim-button{margin-left:57px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Fixed bottom section dock */
+.app-shell{padding-bottom:112px}
+.bottom-dock{position:fixed;z-index:50;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 32px));min-height:68px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:8px 10px;border:1px solid rgba(216,181,109,.24);border-radius:18px;background:rgba(15,16,16,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 16px 50px rgba(0,0,0,.55)}
+.dock-item{min-width:0;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-radius:12px;background:transparent;color:#85847e;text-decoration:none;font:600 9px "DM Sans",sans-serif;cursor:pointer;transition:color .18s,background .18s}
+.dock-item svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.dock-item:hover,.dock-item.active{color:var(--gold-light);background:rgba(216,181,109,.09)}
+.dock-item.active:after{content:"";position:absolute;bottom:7px;width:16px;height:2px;border-radius:4px;background:var(--gold)}
+@media(min-width:761px){.bottom-dock{bottom:20px}.app-shell{padding-bottom:130px}}
+@media(max-width:420px){.bottom-dock{width:calc(100% - 20px);bottom:calc(8px + env(safe-area-inset-bottom));min-height:64px;padding:6px}.dock-item{font-size:8px}.dock-item svg{width:18px;height:18px}.app-shell{padding-bottom:100px}}
