@@ -65,19 +65,19 @@
         <div class="player-progress"><div class="progress-top"><span>LEVEL <b id="player-level">1</b></span><span><b id="player-xp">0</b> / <b id="next-xp">100</b> XP</span></div><div class="xp-track"><span id="xp-fill"></span></div><div class="energy-line"><span>ENERGY</span><strong id="energy-value">100 / 100</strong></div><div class="energy-track"><span id="energy-fill"></span></div></div>
         <button class="prize-open" id="open-prizes"><span><b>Sovrinlar</b><small>Level bo‘yicha maxsus sovg‘alar</small></span><span class="play-icon">›</span></button>
         <div class="games-hub">
-          <button class="game-row" data-open-game="memory"><span class="game-row-icon">GIFT</span><span class="game-row-copy"><b>Memory Match</b><small>Gift juftlarini top</small></span><span class="play-icon">▶</span></button>
+          <button class="game-row" data-open-game="memory"><span class="game-row-icon"><svg viewBox="0 0 64 64"><use href="/static/gifts.svg#gift-bear"/></svg></span><span class="game-row-copy"><b>Memory Match</b><small>Gift juftlarini top</small></span><span class="play-icon">▶</span></button>
           <article class="mini-game-card game-play" id="game-memory" hidden><div class="memory-stats"><span>Urinishlar <b id="memory-moves">0</b></span><span>Topildi <b id="memory-pairs">0/8</b></span></div><div class="memory-grid" id="memory-grid"></div><div class="game-actions"><button class="action-button" id="memory-start">Qayta boshlash</button><span class="inline-status" id="memory-status">Gift juftlarini top.</span></div></article>
-          <button class="game-row" data-open-game="merge"><span class="game-row-icon">GIFT+</span><span class="game-row-copy"><b>Gift Merge</b><small>Telegram giftlarni birlashtir</small></span><span class="play-icon">▶</span></button>
+          <button class="game-row" data-open-game="merge"><span class="game-row-icon"><svg viewBox="0 0 64 64"><use href="/static/gifts.svg#gift-rose"/></svg></span><span class="game-row-copy"><b>Gift Merge</b><small>Telegram giftlarni birlashtir</small></span><span class="play-icon">▶</span></button>
           <article class="mini-game-card game-play" id="game-merge" hidden><div class="merge-stats"><span>Ball <b id="merge-score">0</b></span><span>Eng katta <b id="merge-best">2</b></span></div><div class="merge-grid" id="merge-grid"></div><div class="merge-controls"><button data-merge="up">↑</button><div><button data-merge="left">←</button><button data-merge="down">↓</button><button data-merge="right">→</button></div></div><p class="inline-status" id="merge-status">Bir xil giftlarni qo‘sh.</p><button class="action-button" id="merge-restart">Yangi o‘yin</button></article>
         </div>
       </section>
 
-      <section id="page-prizes" class="section-page" hidden><button class="back-button" data-home>← Games</button><div class="eyebrow">LEVEL REWARDS</div><h2>Sovrinlar</h2><p class="page-description">Levelga yetgan ishtirokchilar uchun sovrinlar. O‘rinlar soni cheklangan.</p><div class="prize-list">
-      <article class="prize-tier"><div class="prize-art">BEAR</div><div><small>LEVEL 50</small><h3>Ayiqcha Telegram Gift</h3><p>50 ta o‘rin</p></div></article>
-      <article class="prize-tier"><div class="prize-art">GIFT</div><div><small>LEVEL 100</small><h3>Telegram Gift</h3><p>50 ta o‘rin</p></div></article>
-      <article class="prize-tier"><div class="prize-art">?</div><div><small>LEVEL 150</small><h3>Secret Prize</h3><p>35 ta o‘rin</p></div></article>
-      <article class="prize-tier"><div class="prize-art">PREM</div><div><small>LEVEL 200</small><h3>Telegram Premium — 3 oy</h3><p>1 ta o‘rin</p></div></article>
-      <article class="prize-tier"><div class="prize-art">1000</div><div><small>LEVEL 300</small><h3>Telegram Premium — 1 yil + 1 000 Stars</h3><p>3 ta o‘rin</p></div></article>
+      <section id="page-prizes" class="section-page" hidden><button class="back-button" id="back-to-games">← Games</button><div class="eyebrow">LEVEL REWARDS</div><h2>Sovrinlar</h2><p class="page-description">Levelga yetgan ishtirokchilar uchun sovrinlar. O‘rinlar soni cheklangan.</p><div class="prize-list">
+      <article class="prize-tier"><div class="prize-art"><svg viewBox="0 0 64 64"><use href="/static/gifts.svg#gift-bear"/></svg></div><div><small>LEVEL 50</small><h3>Ayiqcha Telegram Gift</h3><p>50 ta o‘rin</p></div></article>
+      <article class="prize-tier"><div class="prize-art"><svg viewBox="0 0 64 64"><use href="/static/gifts.svg#gift-box"/></svg></div><div><small>LEVEL 100</small><h3>Telegram Gift</h3><p>50 ta o‘rin</p></div></article>
+      <article class="prize-tier"><div class="prize-art"><svg viewBox="0 0 64 64"><use href="/static/gifts.svg#gift-secret"/></svg></div><div><small>LEVEL 150</small><h3>Secret Prize</h3><p>35 ta o‘rin</p></div></article>
+      <article class="prize-tier"><div class="prize-art"><svg viewBox="0 0 64 64"><use href="/static/gifts.svg#gift-premium"/></svg></div><div><small>LEVEL 200</small><h3>Telegram Premium — 3 oy</h3><p>1 ta o‘rin</p></div></article>
+      <article class="prize-tier"><div class="prize-art"><svg viewBox="0 0 64 64"><use href="/static/gifts.svg#gift-stars"/></svg></div><div><small>LEVEL 300</small><h3>Telegram Premium — 1 yil + 1 000 Stars</h3><p>3 ta o‘rin</p></div></article>
       </div></section>
       <section id="page-rewards" class="section-page" hidden>
         <button class="back-button" data-home>← Bosh sahifa</button>
@@ -96,6 +96,6 @@
     </nav>
     <footer><span>OG'ALAR STARS</span><span>COMMUNITY REWARDS PLATFORM</span><span>© 2026</span></footer>
   </div>
-  <script src="/static/app.js?v=giftgames2"></script>
+  <script src="/static/app.js?v=giftgames3"></script>
 </body>
 </html>
