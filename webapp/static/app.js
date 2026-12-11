@@ -43,3 +43,13 @@ document.querySelectorAll('[data-dock="home"],[data-home]').forEach(control => {
     showPage('home');
   });
 });
+
+const cardHolder = document.getElementById('card-holder');
+if (cardHolder && user?.first_name) {
+  cardHolder.textContent = (user.first_name + (user.last_name ? ' ' + user.last_name : '')).toUpperCase();
+}
+const cardNumber = document.getElementById('card-number');
+const cardLast4 = new URLSearchParams(window.location.search).get('card_last4');
+if (cardNumber && /^\\d{4}$/.test(cardLast4 || '')) {
+  cardNumber.innerHTML = 'XXXX XXXX XXXX <b>' + cardLast4 + '</b>';
+}
