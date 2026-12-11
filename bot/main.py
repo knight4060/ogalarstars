@@ -185,7 +185,7 @@ def app_keyboard(user_id: int) -> InlineKeyboardMarkup:
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text="Mini App'ni ochish",
+                    text="🚀 Mini App'ni ochish",
                     web_app=WebAppInfo(url=app_url),
                 )
             ]
@@ -198,10 +198,10 @@ async def send_welcome(message: Message) -> None:
         message.from_user.first_name if message.from_user else "do'stim"
     )
     text = (
-        f"Salom, {first_name}!\\n\\n"
-        "<b>OG'ALAR STARS</b>ga xush kelibsan!\\n"
-        "Giveaway'larda qatnash, mini-o'yinlarni sinab ko'r "
-        "va sovrinlarni yutib ol."
+        f"👋 Salom, {first_name}!\n\n"
+        "⭐ <b>OG'ALAR STARS</b>ga xush kelibsan!\n"
+        "🎁 Giveaway'larda qatnash, 🎮 mini-o'yinlarni sinab ko'r "
+        "va 🏆 sovrinlarni yutib ol."
     )
     if WEBAPP_URL.startswith("https://"):
         await message.answer(
@@ -211,7 +211,7 @@ async def send_welcome(message: Message) -> None:
         )
     else:
         await message.answer(
-            text + "\\n\\nMini App tez orada ishga tushadi.",
+            text + "\n\n⏳ Mini App tez orada ishga tushadi.",
             parse_mode="HTML",
         )
 
@@ -226,10 +226,10 @@ async def start(message: Message) -> None:
         return
 
     await message.answer(
-        "<b>Ro'yxatdan o'tish</b>\\n\\n"
-        "OG'ALAR STARS'dan foydalanish uchun telefon raqamingni "
-        "kontakt orqali ulash. Raqam kartangning oxirgi 4 raqamini "
-        "ko'rsatish uchun ishlatiladi.",
+        "📝 <b>Ro'yxatdan o'tish</b>\n\n"
+        "⭐ OG'ALAR STARS'dan foydalanish uchun telefon raqamingni "
+        "kontakt orqali ulash.\n\n"
+        "🔒 Raqam kartangning oxirgi 4 raqamini ko'rsatish uchun ishlatiladi.",
         reply_markup=registration_keyboard(),
         parse_mode="HTML",
     )
@@ -243,7 +243,7 @@ async def register_contact(message: Message) -> None:
     contact = message.contact
     if contact.user_id != message.from_user.id:
         await message.answer(
-            "Faqat o'zingga tegishli telefon kontaktini yubor. "
+            "⚠️ Faqat o'zingga tegishli telefon kontaktini yubor. "
             "Quyidagi tugma orqali ulash.",
             reply_markup=registration_keyboard(),
         )
@@ -251,7 +251,7 @@ async def register_contact(message: Message) -> None:
 
     phone = contact.phone_number.strip()
     if not phone:
-        await message.answer("Telefon raqamini o'qib bo'lmadi. Qayta urinib ko'r.")
+        await message.answer("⚠️ Telefon raqamini o'qib bo'lmadi. Qayta urinib ko'r.")
         return
 
     with db_connect() as db:
@@ -273,7 +273,7 @@ async def register_contact(message: Message) -> None:
         )
 
     await message.answer(
-        "Ro'yxatdan o'tish muvaffaqiyatli yakunlandi.",
+        "✅ Ro'yxatdan o'tish muvaffaqiyatli yakunlandi!",
         reply_markup=ReplyKeyboardRemove(),
     )
     await send_welcome(message)
