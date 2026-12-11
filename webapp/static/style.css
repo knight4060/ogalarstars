@@ -211,3 +211,10 @@ footer span:first-child{color:var(--gold-light);font-weight:800}
 .merge-action-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .secondary-button{padding:10px 15px;border:1px solid var(--gold-line);border-radius:9px;background:#171918;color:var(--gold-light);font-size:10px;font-weight:700;cursor:pointer}
 #merge-add:disabled{opacity:.45;cursor:not-allowed}
+
+/* Smooth drag: disable browser gestures only on the board */
+#merge-grid{touch-action:none;overscroll-behavior:contain}
+.merge-slot{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;will-change:transform}
+.merge-slot.dragging{position:relative;z-index:5;transition:none;opacity:.82;border-color:#f0d99e;box-shadow:0 12px 28px #0009;cursor:grabbing}
+.merge-slot img{pointer-events:none;-webkit-user-drag:none}
+.merge-slot img.image-error{display:none}
