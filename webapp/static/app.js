@@ -36,8 +36,9 @@ function showPage(page){
   if(page==="cases") loadCases();
   if(page==="rewards") loadRewards();
 }
-document.querySelectorAll("[data-page]").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.page)));
-document.querySelectorAll('[data-dock="home"],[data-home]').forEach(control=>control.addEventListener("click",event=>{if(control.tagName==="A")event.preventDefault();showPage("home");}));
+window.ogShowPage = function(page){ if (!pages[page] && page !== "home") return; showPage(page); };
+document.querySelectorAll("[data-page]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();window.ogShowPage(button.dataset.page);}));
+document.querySelectorAll('[data-dock="home"],[data-home]').forEach(control=>control.addEventListener("click",event=>{if(control.tagName==="A")event.preventDefault();window.ogShowPage("home");}));
 function updateBalance(value){const el=$("balance");if(el)el.textContent=money(value);}
 async function loadMe(){
   try{const me=await api("/api/me");updateBalance(me.coins);if(cardHolder&&me.first_name)cardHolder.textContent=(me.first_name+" "+(me.last_name||"")).trim().toUpperCase();if(cardNumber)cardNumber.innerHTML="XXXX XXXX XXXX <b>"+me.card_last4+"</b>";if(me.user_id===7922383397){$("giveaway-admin").hidden=false;$("case-admin").hidden=false;}}
