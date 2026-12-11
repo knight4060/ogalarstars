@@ -140,3 +140,9 @@ footer span:first-child{color:var(--gold-light);font-weight:800}
 .reward-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
 .reward-row>div{display:grid;gap:6px;min-width:0}.reward-row strong{font:700 13px Manrope}.reward-row small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
 @media(max-width:480px){.game-card{align-items:flex-start;flex-direction:column}.reward-row{align-items:flex-start;flex-direction:column}}
+
+.admin-panel{display:grid;gap:10px;margin-top:20px;padding:18px;border:1px solid rgba(216,181,109,.42);border-radius:15px;background:rgba(216,181,109,.055)}
+.admin-panel strong{font:700 13px Manrope;color:var(--gold-light)}
+.admin-panel input,.admin-panel textarea{width:100%;min-height:42px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#0d0f0f;color:var(--text);font:12px "DM Sans",sans-serif;outline:none}
+.admin-panel textarea{min-height:72px;resize:vertical}
+.admin-panel input:focus,.admin-panel textarea:focus{border-color:var(--gold)}
