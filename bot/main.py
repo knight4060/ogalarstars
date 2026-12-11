@@ -164,7 +164,7 @@ def is_registered(user_id: int) -> bool:
 def registration_keyboard() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
-            [KeyboardButton(text="Telefon raqamni ulashish", request_contact=True)]
+            [KeyboardButton(text="📱 Telefon raqamni ulashish", request_contact=True)]
         ],
         resize_keyboard=True,
         one_time_keyboard=True,
