@@ -14,13 +14,16 @@ from aiogram.types import (
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("ogalar-stars")
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
+# Both names are supported: Bothosting's dedicated token field may expose
+# TELEGRAM_BOT_TOKEN, while other hosts can use BOT_TOKEN.
+BOT_TOKEN = (
+    os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    or os.getenv("BOT_TOKEN", "").strip()
+)
 WEBAPP_URL = os.getenv("WEBAPP_URL", "").strip()
 
 if not BOT_TOKEN:
-    raise RuntimeError("BOT_TOKEN environment variable is required.")
-if not WEBAPP_URL.startswith("https://"):
-    raise RuntimeError("WEBAPP_URL must be a public HTTPS URL for Telegram Mini Apps.")
+    raise RuntimeError("Add your Telegram bot token in the hosting panel.")
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
@@ -29,23 +32,30 @@ dp = Dispatcher()
 @dp.message(CommandStart())
 async def start(message: Message) -> None:
     first_name = message.from_user.first_name if message.from_user else "do'stim"
-    keyboard = InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(
-                    text="⭐ Starslarni shu yerdan oling",
-                    web_app=WebAppInfo(url=WEBAPP_URL),
-                )
-            ]
-        ]
-    )
-    await message.answer(
+    text = (
         f"Salom, {first_name}!\n\n"
         "⭐ OG'ALAR STARS'ga xush kelibsan!\n\n"
         "Stars giveawaylari, mini-o'yinlar va sovrinlar "
-        "bilan tanishish uchun Mini App'ni och.",
-        reply_markup=keyboard,
+        "bilan tanishish uchun Mini App'ni och."
     )
+
+    # The Mini App button appears after its public HTTPS URL is configured.
+    if WEBAPP_URL.startswith("https://"):
+        keyboard = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(
+                        text="⭐ Starslarni shu yerdan oling",
+                        web_app=WebAppInfo(url=WEBAPP_URL),
+                    )
+                ]
+            ]
+        )
+        await message.answer(text, reply_markup=keyboard)
+    else:
+        await message.answer(
+            text + "\n\nMini App tez orada ishga tushadi."
+        )
 
 
 async def main() -> None:
