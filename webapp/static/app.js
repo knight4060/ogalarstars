@@ -146,7 +146,7 @@ function initGiftMerge(){
  const art={heart:"/static/gifts/heart.svg",bear:"/static/gifts/bear.svg"};
  function draw(){
   grid.innerHTML=board.map((gift,i)=>{
-   const img=gift?'<img src="'+art[gift]+'" alt="'+(gift==="heart"?"Telegram Heart Gift":"Telegram Bear Gift")+'" draggable="false" loading="eager">':"";
+   const img=gift?'<img src="'+art[gift]+'?v=2" alt="'+(gift==="heart"?"Telegram Heart Gift":"Telegram Bear Gift")+'" draggable="false" loading="eager" decoding="async">':"";
    return '<button type="button" class="merge-slot '+(gift?"has-gift "+gift:"empty")+'" data-slot="'+i+'" aria-label="'+(gift?gift+" gift":"Bo‘sh joy")+'">'+img+'</button>';
   }).join("");
   grid.querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>{img.alt="Gift rasmi yuklanmadi";img.classList.add("image-error");}));
@@ -194,8 +194,11 @@ function initGiftMerge(){
  grid.addEventListener("pointerup",e=>{
   if(!drag||e.pointerId!==drag.pointerId)return;
   const from=drag.from,moved=drag.moved;
+  const source=grid.querySelector('[data-slot="'+from+'"]');
+  if(source)source.style.pointerEvents="none";
   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-slot]");
   const to=target&&grid.contains(target)?Number(target.dataset.slot):-1;
+  if(source)source.style.pointerEvents="";
   clearDrag();
   if(moved&&to>=0)combine(from,to);
  });
