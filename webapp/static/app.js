@@ -58,7 +58,7 @@ async function loadCases(){
  const root=$("case-list");if(root.dataset.loaded==="1")return;
  try{
   const rows=await api("/api/cases");root.dataset.loaded="1";
-  root.innerHTML=rows.map(c=>'<article class="live-card"><div class="live-card-top"><span class="eyebrow">OGALAR CASE</span><span class="case-cost">'+c.cost+' COINS</span></div><h3>'+escapeHtml(c.title)+'</h3><p>Yutuq ehtimoliy oralig'i: '+c.reward_min+'–'+c.reward_max+' coin.</p><button class="action-button" data-case="'+c.id+'">Case ochish</button></article>').join("");
+  root.innerHTML = rows.map(c => `<article class="live-card"><div class="live-card-top"><span class="eyebrow">OGALAR CASE</span><span class="case-cost">${c.cost} COINS</span></div><h3>${escapeHtml(c.title)}</h3><p>Yutuq oraligi: ${c.reward_min}–${c.reward_max} coin.</p><button class="action-button" data-case="${c.id}">Case ochish</button></article>`).join("");
   root.querySelectorAll("[data-case]").forEach(btn=>btn.addEventListener("click",async()=>{btn.disabled=true;btn.textContent="Ochilyapti...";try{const result=await api("/api/cases/open",{method:"POST",body:JSON.stringify({case_id:Number(btn.dataset.case)})});updateBalance(result.balance);alert("Tabriklaymiz! "+result.prize+" coin yutding.");}catch(e){alert(e.message);}finally{btn.disabled=false;btn.textContent="Case ochish";}}));
  }catch(e){renderEmpty(root,e.message);}
 }
@@ -92,3 +92,7 @@ $("create-case")?.addEventListener("click",async()=>{
  catch(e){setStatus("case-admin-status",e.message,true);}
  finally{btn.disabled=false;}
 });
+
+window.ogLoadGiveaways = loadGiveaways;
+window.ogLoadCases = loadCases;
+window.ogLoadRewards = loadRewards;
